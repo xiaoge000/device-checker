@@ -17,14 +17,14 @@
       --text: #f1f5f9;
       --muted: #94a3b8;
       --blue: #60a5fa;
-      --border: rgba(148, 163, 184, 0.13);
+      --border: rgba(148, 163, 184, 0.14);
     }
 
     body {
       font-family: 'Segoe UI', Arial, sans-serif;
       margin: 0;
       min-height: 100vh;
-      padding: 35px 18px;
+      padding: 30px 16px;
       color: var(--text);
       background:
         radial-gradient(ellipse at top left, #172d52 0%, transparent 50%),
@@ -40,7 +40,7 @@
 
     .header {
       text-align: center;
-      margin-bottom: 30px;
+      margin-bottom: 25px;
     }
 
     .logo {
@@ -56,9 +56,9 @@
     }
 
     h1 {
-      font-size: 29px;
+      font-size: 28px;
       margin: 10px 0;
-      letter-spacing: -0.7px;
+      letter-spacing: -0.6px;
     }
 
     .subtitle {
@@ -70,11 +70,11 @@
     .status {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
       color: #60a5fa;
       background: #3b82f615;
       border: 1px solid #3b82f630;
-      padding: 7px 13px;
+      padding: 8px 15px;
       border-radius: 30px;
       font-size: 12px;
       margin-top: 12px;
@@ -88,7 +88,7 @@
     }
 
     .card {
-      background: rgba(21, 30, 46, 0.94);
+      background: rgba(21, 30, 46, 0.95);
       border: 1px solid var(--border);
       border-radius: 18px;
       padding: 22px;
@@ -164,6 +164,12 @@
       font-size: 20px;
     }
 
+    .unavailable {
+      color: #94a3b8 !important;
+      font-weight: 400;
+      font-size: 13px;
+    }
+
     .copy-row {
       display: flex;
       align-items: flex-start;
@@ -175,6 +181,11 @@
       min-width: 0;
     }
 
+    button {
+      font-family: inherit;
+      cursor: pointer;
+    }
+
     .copy-btn {
       flex-shrink: 0;
       border: 1px solid #3b82f640;
@@ -182,13 +193,28 @@
       background: #3b82f615;
       color: #93c5fd;
       padding: 6px 9px;
-      cursor: pointer;
       font-size: 11px;
     }
 
     .copy-btn:hover {
       background: #2563eb;
       color: white;
+    }
+
+    .action-btn {
+      background: linear-gradient(135deg, #2563eb, #0284c7);
+      color: white;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 18px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-top: 14px;
+    }
+
+    button:disabled {
+      opacity: .5;
+      cursor: default;
     }
 
     .notice {
@@ -241,7 +267,7 @@
       }
     }
 
-    @media (max-width: 350px) {
+    @media (max-width: 380px) {
       .grid {
         grid-template-columns: 1fr;
       }
@@ -256,6 +282,7 @@
   <header class="header">
     <div class="logo">📱</div>
     <h1>Diagnóstico do Dispositivo</h1>
+
     <div class="subtitle">
       Informações do dispositivo, sistema e conexão
     </div>
@@ -264,9 +291,19 @@
       <span class="status-dot"></span>
       <span id="statusText">Detectando informações...</span>
     </div>
+
+    <p class="notice">
+      A consulta automática de rede utiliza serviços externos de IP.
+      As informações são exibidas nesta página.
+    </p>
+
+    <button class="action-btn" id="refreshButton"
+      onclick="refreshNetwork()">
+      ↻ Atualizar diagnóstico de rede
+    </button>
   </header>
 
-  <!-- DISPOSITIVO -->
+  <!-- 设备信息 -->
 
   <section class="card">
 
@@ -310,13 +347,12 @@
     </div>
 
     <p class="notice">
-      O modelo exato depende das informações disponibilizadas
-      pelo navegador.
+      O modelo exato depende das informações fornecidas pelo navegador.
     </p>
 
   </section>
 
-  <!-- REDE -->
+  <!-- 网络信息 -->
 
   <section class="card">
 
@@ -331,7 +367,9 @@
         <div class="label">Endereço IPv4</div>
         <div class="copy-row">
           <div class="value" id="ipv4">Detectando...</div>
-          <button class="copy-btn" onclick="copyValue('ipv4', this)">Copiar</button>
+          <button class="copy-btn" onclick="copyValue('ipv4', this)">
+            Copiar
+          </button>
         </div>
       </div>
 
@@ -339,7 +377,9 @@
         <div class="label">Endereço IPv6</div>
         <div class="copy-row">
           <div class="value" id="ipv6">Detectando...</div>
-          <button class="copy-btn" onclick="copyValue('ipv6', this)">Copiar</button>
+          <button class="copy-btn" onclick="copyValue('ipv6', this)">
+            Copiar
+          </button>
         </div>
       </div>
 
@@ -370,9 +410,15 @@
 
     </div>
 
+    <p class="notice">
+      A localização é estimada pelo endereço IP.
+      A ausência de IPv6 pode indicar falta de conectividade IPv6
+      ou indisponibilidade dos serviços de consulta.
+    </p>
+
   </section>
 
-  <!-- SOFTWARE -->
+  <!-- 软件信息 -->
 
   <section class="card">
 
@@ -395,19 +441,21 @@
 
       <div class="info-item">
         <div class="label">Idioma</div>
-        <div class="value" id="language">Detectando...</div>
+        <div class="value" id="language"></div>
       </div>
 
       <div class="info-item">
         <div class="label">Fuso Horário</div>
-        <div class="value" id="timezone">Detectando...</div>
+        <div class="value" id="timezone"></div>
       </div>
 
       <div class="info-item full-width">
         <div class="label">User Agent</div>
         <div class="copy-row">
           <div class="value small" id="useragent"></div>
-          <button class="copy-btn" onclick="copyValue('useragent', this)">Copiar</button>
+          <button class="copy-btn" onclick="copyValue('useragent', this)">
+            Copiar
+          </button>
         </div>
       </div>
 
@@ -415,7 +463,7 @@
 
   </section>
 
-  <!-- HARDWARE -->
+  <!-- 硬件信息 -->
 
   <section class="card">
 
@@ -465,7 +513,7 @@
 
   </section>
 
-  <!-- IDENTIFICACAO -->
+  <!-- 浏览器指纹 -->
 
   <section class="card">
 
@@ -477,28 +525,32 @@
     <div class="grid">
 
       <div class="info-item full-width">
+
         <div class="label">Browser ID</div>
 
         <div class="copy-row">
-          <div class="value small" id="deviceId">Aguardando autorização</div>
-          <button class="copy-btn" onclick="copyValue('deviceId', this)">Copiar</button>
+          <div class="value small" id="deviceId">
+            Aguardando autorização
+          </div>
+
+          <button class="copy-btn" onclick="copyValue('deviceId', this)">
+            Copiar
+          </button>
         </div>
+
       </div>
 
     </div>
 
     <p class="notice">
-      O Browser ID é uma identificação aproximada do navegador,
-      não um IMEI ou número de série do aparelho.
+      O Browser ID é uma identificação aproximada do navegador.
+      Não representa o IMEI ou número de série do dispositivo.
+      A identificação é opcional.
     </p>
 
-    <p class="notice">
-      A detecção de rede consulta serviços externos de IP.
-      A identificação do navegador é opcional.
-    </p>
-
-    <button class="copy-btn" id="detectButton" onclick="detectExternal()">
-      Detectar rede e Browser ID
+    <button class="action-btn" id="fingerprintButton"
+      onclick="detectFingerprint()">
+      Gerar Browser ID
     </button>
 
   </section>
@@ -514,68 +566,103 @@
 
   const ua = navigator.userAgent;
 
-  const set = (id, value) => {
-    document.getElementById(id).textContent =
-      value ?? "Não disponível";
-  };
+  const UNKNOWN = "Não informado pelo navegador";
 
-  // 手机型号数据库，可继续增加
+  function set(id, value) {
+
+    const element = document.getElementById(id);
+
+    if (!element) return;
+
+    const text = value ?? UNKNOWN;
+
+    element.textContent = text;
+
+    element.classList.toggle(
+      "unavailable",
+      /Não informado|Não disponível|não detectado|Desconhecid|Falha/i
+        .test(text)
+    );
+  }
+
+  // ==============================
+  // 手机型号数据库
+  // ==============================
+
   const modelDatabase = {
+
     "SM-S928B": "Samsung Galaxy S24 Ultra",
     "SM-S928U": "Samsung Galaxy S24 Ultra",
     "SM-S928U1": "Samsung Galaxy S24 Ultra",
     "SM-S921B": "Samsung Galaxy S24",
     "SM-S926B": "Samsung Galaxy S24+",
+
     "SM-S918B": "Samsung Galaxy S23 Ultra",
     "SM-S911B": "Samsung Galaxy S23",
     "SM-S916B": "Samsung Galaxy S23+",
+
     "SM-S938B": "Samsung Galaxy S25 Ultra",
     "SM-S931B": "Samsung Galaxy S25",
     "SM-S936B": "Samsung Galaxy S25+",
+
     "SM-A546B": "Samsung Galaxy A54",
     "SM-A556E": "Samsung Galaxy A55",
     "SM-A356E": "Samsung Galaxy A35",
+
     "24129PN74G": "Xiaomi 15",
     "24129PN74C": "Xiaomi 15",
     "24030PN60G": "Xiaomi 14 Ultra",
     "23127PN0CG": "Xiaomi 14",
     "23127PN0CC": "Xiaomi 14",
     "2211133G": "Xiaomi 13",
+
     "23090RA98G": "Redmi Note 13 Pro+ 5G",
     "2312DRA50G": "Redmi Note 13 Pro 5G",
+
     "2311DRK48G": "POCO X6 Pro",
     "24069PC21G": "POCO F6",
+
     "Pixel 9": "Google Pixel 9",
     "Pixel 9 Pro": "Google Pixel 9 Pro",
     "Pixel 9 Pro XL": "Google Pixel 9 Pro XL",
     "Pixel 8": "Google Pixel 8",
     "Pixel 8 Pro": "Google Pixel 8 Pro"
+
   };
 
-  // 手机品牌、名称、型号及系统检测
+  // ==============================
+  // 设备识别
+  // ==============================
+
   async function detectDevice() {
 
-    let brand = "Desconhecida";
-    let name = "Não disponível";
-    let model = "Não disponível";
+    let brand = UNKNOWN;
+    let name = UNKNOWN;
+    let model = UNKNOWN;
     let type = "Computador";
     let os = "Desconhecido";
-    let version = "Não disponível";
+    let version = UNKNOWN;
 
     let hints = {};
 
     try {
+
       if (navigator.userAgentData?.getHighEntropyValues) {
+
         hints = await navigator.userAgentData
           .getHighEntropyValues([
             "model",
             "platform",
             "platformVersion"
           ]);
+
       }
-    } catch (e) {
-      console.log("Client Hints indisponível");
+
+    } catch (error) {
+      console.warn("Client Hints:", error);
     }
+
+    // iPhone
 
     if (/iPhone/i.test(ua)) {
 
@@ -585,9 +672,13 @@
       os = "iOS";
 
       version = ua.match(/iPhone OS ([\d_]+)/)?.[1]
-        ?.replaceAll("_", ".") || "Não disponível";
+        ?.replaceAll("_", ".") || UNKNOWN;
 
-    } else if (
+    }
+
+    // iPad
+
+    else if (
       /iPad/i.test(ua) ||
       (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1)
     ) {
@@ -598,66 +689,107 @@
       os = "iPadOS";
 
       version = ua.match(/OS ([\d_]+)/)?.[1]
-        ?.replaceAll("_", ".") || "Não disponível";
+        ?.replaceAll("_", ".") || UNKNOWN;
 
-    } else if (/Android/i.test(ua) || hints.platform === "Android") {
+    }
+
+    // Android
+
+    else if (
+      /Android/i.test(ua) ||
+      hints.platform === "Android"
+    ) {
 
       os = "Android";
-      type = /Mobile/i.test(ua) || navigator.userAgentData?.mobile
+
+      type = /Mobile/i.test(ua) ||
+        navigator.userAgentData?.mobile
         ? "Smartphone"
         : "Tablet";
 
       version = hints.platformVersion ||
         ua.match(/Android ([\d.]+)/)?.[1] ||
-        "Não disponível";
+        UNKNOWN;
 
       const match = ua.match(
         /Android[^;)]*;\s*([^;)]+?)\s+Build\//i
       );
 
-      model = hints.model || match?.[1]?.trim() || "Não disponível";
+      model = hints.model ||
+        match?.[1]?.trim() ||
+        UNKNOWN;
 
-      if (model === "K") model = "Não disponível";
+      if (model === "K" || model === "Android") {
+        model = UNKNOWN;
+      }
 
       const matchedName = modelDatabase[model];
 
-      const source = ua + " " + model + " " + (matchedName || "");
+      const source =
+        ua + " " + model + " " + (matchedName || "");
 
       if (/Samsung|SM-/i.test(source)) {
         brand = "Samsung";
-      } else if (/Xiaomi|Redmi|POCO/i.test(source)) {
+      }
+
+      else if (/Xiaomi|Redmi|POCO/i.test(source)) {
         brand = "Xiaomi";
-      } else if (/Huawei/i.test(source)) {
+      }
+
+      else if (/Huawei/i.test(source)) {
         brand = "Huawei";
-      } else if (/Honor/i.test(source)) {
+      }
+
+      else if (/Honor/i.test(source)) {
         brand = "Honor";
-      } else if (/OPPO|CPH/i.test(source)) {
-        brand = "OPPO / OnePlus";
-      } else if (/vivo/i.test(source)) {
+      }
+
+      else if (/OnePlus/i.test(source)) {
+        brand = "OnePlus";
+      }
+
+      else if (/OPPO/i.test(source)) {
+        brand = "OPPO";
+      }
+
+      else if (/vivo/i.test(source)) {
         brand = "Vivo";
-      } else if (/Motorola|Moto/i.test(source)) {
+      }
+
+      else if (/Motorola|Moto/i.test(source)) {
         brand = "Motorola";
-      } else if (/Pixel/i.test(source)) {
+      }
+
+      else if (/Pixel/i.test(source)) {
         brand = "Google";
-      } else if (/Realme|RMX/i.test(source)) {
+      }
+
+      else if (/Realme|RMX/i.test(source)) {
         brand = "Realme";
       }
 
       name = matchedName ||
-        (model !== "Não disponível" ? model : "Android");
+        (model !== UNKNOWN ? model : "Android");
 
-    } else if (/Windows/i.test(ua)) {
+    }
+
+    // Windows
+
+    else if (/Windows/i.test(ua)) {
 
       name = "PC Windows";
       os = "Windows";
+      type = "Computador";
 
       if (hints.platformVersion) {
 
-        const major = parseInt(hints.platformVersion);
+        const major = parseInt(hints.platformVersion, 10);
 
         if (major >= 13) {
           version = "Windows 11 ou posterior";
-        } else if (major > 0) {
+        }
+
+        else if (major > 0) {
           version = "Windows 10";
         }
 
@@ -665,25 +797,37 @@
 
         version = /Windows NT 10/i.test(ua)
           ? "Windows 10 / 11"
-          : ua.match(/Windows NT ([\d.]+)/)?.[1]
-            || "Não disponível";
+          : ua.match(/Windows NT ([\d.]+)/)?.[1] || UNKNOWN;
+
       }
 
-    } else if (/Macintosh|Mac OS X/i.test(ua)) {
+    }
+
+    // Mac
+
+    else if (/Macintosh|Mac OS X/i.test(ua)) {
 
       brand = "Apple";
       name = "Mac";
       os = "macOS";
 
       version = ua.match(/Mac OS X ([\d_]+)/)?.[1]
-        ?.replaceAll("_", ".") || "Não disponível";
+        ?.replaceAll("_", ".") || UNKNOWN;
 
-    } else if (/CrOS/i.test(ua)) {
+    }
+
+    // ChromeOS
+
+    else if (/CrOS/i.test(ua)) {
 
       name = "Chromebook";
       os = "ChromeOS";
 
-    } else if (/Linux/i.test(ua)) {
+    }
+
+    // Linux
+
+    else if (/Linux/i.test(ua)) {
 
       name = "PC Linux";
       os = "Linux";
@@ -696,21 +840,27 @@
     set("device", type);
     set("os", os);
     set("osVersion", version);
+
   }
 
+  // ==============================
   // 浏览器检测
+  // ==============================
+
   function detectBrowser() {
 
     let browser = "Desconhecido";
     let engine = "Desconhecido";
 
     const browsers = [
+
       ["Microsoft Edge", /(?:Edg|EdgA|EdgiOS)\/([\d.]+)/],
       ["Opera", /(?:OPR|OPiOS)\/([\d.]+)/],
       ["Samsung Internet", /SamsungBrowser\/([\d.]+)/],
       ["Firefox", /(?:Firefox|FxiOS)\/([\d.]+)/],
       ["Google Chrome", /(?:Chrome|CriOS)\/([\d.]+)/],
       ["Safari", /Version\/([\d.]+).*Safari/]
+
     ];
 
     for (const [name, pattern] of browsers) {
@@ -721,15 +871,22 @@
         browser = name + " " + result[1];
         break;
       }
+
     }
 
     if (/iPhone|iPad|iPod/i.test(ua)) {
       engine = "WebKit (provável)";
-    } else if (/Chrome|Chromium|Edg|OPR/i.test(ua)) {
+    }
+
+    else if (/Chrome|Chromium|Edg|OPR/i.test(ua)) {
       engine = "Blink";
-    } else if (/Firefox/i.test(ua)) {
+    }
+
+    else if (/Firefox/i.test(ua)) {
       engine = "Gecko";
-    } else if (/AppleWebKit/i.test(ua)) {
+    }
+
+    else if (/AppleWebKit/i.test(ua)) {
       engine = "WebKit";
     }
 
@@ -738,25 +895,36 @@
     set("useragent", ua);
     set("language", navigator.language);
 
-    set("timezone",
+    set(
+      "timezone",
       Intl.DateTimeFormat().resolvedOptions().timeZone
     );
+
   }
 
-  // 硬件信息
+  // ==============================
+  // 硬件检测
+  // ==============================
+
   function detectHardware() {
 
-    set("ram", navigator.deviceMemory
-      ? navigator.deviceMemory + " GB"
-      : "Não disponível");
+    set("ram",
+      navigator.deviceMemory
+        ? navigator.deviceMemory + " GB"
+        : UNKNOWN
+    );
 
-    set("cpu", navigator.hardwareConcurrency
-      ? navigator.hardwareConcurrency + " threads"
-      : "Não disponível");
+    set("cpu",
+      navigator.hardwareConcurrency
+        ? navigator.hardwareConcurrency + " threads"
+        : UNKNOWN
+    );
 
     function updateScreen() {
 
-      set("resolution", `${screen.width} × ${screen.height}`);
+      set("resolution",
+        `${screen.width} × ${screen.height}`
+      );
 
       set("aspect",
         (screen.width / screen.height).toFixed(2)
@@ -773,6 +941,7 @@
       );
 
       set("pixelRatio", window.devicePixelRatio || 1);
+
     }
 
     updateScreen();
@@ -787,37 +956,235 @@
         canvas.getContext("experimental-webgl");
 
       if (!gl) {
-        set("gpu", "Não disponível");
+        set("gpu", UNKNOWN);
         return;
       }
 
-      const debug = gl.getExtension("WEBGL_debug_renderer_info");
+      const debug = gl.getExtension(
+        "WEBGL_debug_renderer_info"
+      );
 
       const gpu = debug
         ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL)
         : gl.getParameter(gl.RENDERER);
 
-      set("gpu", gpu || "Não disponível");
+      set("gpu", gpu || UNKNOWN);
 
-    } catch (e) {
-      set("gpu", "Não disponível");
+    } catch (error) {
+
+      set("gpu", UNKNOWN);
+
     }
+
   }
 
-  // 网络信息
+  // ==============================
+  // 网络请求及超时处理
+  // ==============================
+
+  async function fetchText(url, timeout = 8000) {
+
+    const controller = new AbortController();
+
+    const timer = setTimeout(
+      () => controller.abort(),
+      timeout
+    );
+
+    try {
+
+      const response = await fetch(url, {
+
+        cache: "no-store",
+        signal: controller.signal
+
+      });
+
+      if (!response.ok) {
+        throw new Error("HTTP " + response.status);
+      }
+
+      return await response.text();
+
+    } finally {
+
+      clearTimeout(timer);
+
+    }
+
+  }
+
   async function getJSON(url) {
 
-    const response = await fetch(url, {
-      cache: "no-store",
-      signal: AbortSignal.timeout(8000)
-    });
+    const text = await fetchText(url);
 
-    if (!response.ok) {
-      throw new Error("HTTP " + response.status);
+    return JSON.parse(text);
+
+  }
+
+  // ==============================
+  // IPv4 检测
+  // ==============================
+
+  async function detectIPv4() {
+
+    set("ipv4", "Detectando...");
+
+    try {
+
+      const data = await getJSON(
+        "https://api.ipify.org?format=json"
+      );
+
+      const ip = String(data.ip || "").trim();
+
+      const parts = ip.split(".");
+
+      const valid = parts.length === 4 &&
+        parts.every(part =>
+          /^\d{1,3}$/.test(part) &&
+          Number(part) <= 255
+        );
+
+      set("ipv4", valid ? ip : "IPv4 não detectado");
+
+    } catch (error) {
+
+      set("ipv4", "IPv4 não detectado");
+
     }
 
-    return response.json();
   }
+
+  // ==============================
+  // IPv6 多接口独立检测
+  // ==============================
+
+  function isIPv6(ip) {
+
+    if (
+      typeof ip !== "string" ||
+      !ip.includes(":") ||
+      !/^[0-9a-f:]+$/i.test(ip)
+    ) {
+      return false;
+    }
+
+    try {
+
+      new URL("http://[" + ip + "]/");
+
+      return !/^::ffff:/i.test(ip);
+
+    } catch {
+
+      return false;
+
+    }
+
+  }
+
+  async function detectIPv6() {
+
+    const endpoints = [
+
+      "https://api6.ipify.org?format=json",
+      "https://api64.ipify.org?format=json",
+      "https://ipv6.icanhazip.com/"
+
+    ];
+
+    set("ipv6", "Detectando...");
+
+    const requests = endpoints.map(async url => {
+
+      const text = await fetchText(url, 6000);
+
+      let ip;
+
+      try {
+
+        ip = JSON.parse(text).ip;
+
+      } catch {
+
+        ip = text.trim();
+
+      }
+
+      ip = String(ip || "").trim();
+
+      if (!isIPv6(ip)) {
+
+        throw new Error("IPv6 inválido");
+
+      }
+
+      return ip;
+
+    });
+
+    try {
+
+      const ip = await Promise.any(requests);
+
+      set("ipv6", ip);
+
+    } catch (error) {
+
+      set("ipv6", "IPv6 não detectado");
+
+      console.warn("IPv6 indisponível:", error);
+
+    }
+
+  }
+
+  // ==============================
+  // 网络运营商及位置检测
+  // ==============================
+
+  async function detectISP() {
+
+    set("isp", "Detectando...");
+    set("country", "Detectando...");
+    set("city", "Detectando...");
+
+    try {
+
+      const data = await getJSON(
+        "https://ipapi.co/json/"
+      );
+
+      if (data.error) {
+
+        throw new Error(data.reason || "Consulta indisponível");
+
+      }
+
+      set("isp", data.org || "Não disponível");
+
+      set("country",
+        data.country_name || "Não disponível"
+      );
+
+      set("city",
+        data.city || "Não disponível"
+      );
+
+    } catch (error) {
+
+      set("isp", "Não disponível");
+      set("country", "Não disponível");
+      set("city", "Não disponível");
+
+    }
+
+  }
+
+  // ==============================
+  // 完整网络检测
+  // ==============================
 
   async function detectNetwork() {
 
@@ -826,51 +1193,63 @@
       navigator.mozConnection ||
       navigator.webkitConnection;
 
-    set("connection",
-      connection?.type ||
-      connection?.effectiveType ||
-      "Não disponível"
-    );
+    let connectionName = UNKNOWN;
+
+    if (
+      connection?.type &&
+      connection.type !== "unknown"
+    ) {
+
+      const types = {
+        wifi: "Wi-Fi",
+        ethernet: "Ethernet",
+        cellular: "Rede móvel",
+        bluetooth: "Bluetooth"
+      };
+
+      connectionName =
+        types[connection.type] || connection.type;
+
+    } else if (connection?.effectiveType) {
+
+      connectionName =
+        "Qualidade estimada: " +
+        connection.effectiveType.toUpperCase();
+
+    }
+
+    set("connection", connectionName);
 
     set("latency",
       typeof connection?.rtt === "number"
         ? connection.rtt + " ms"
-        : "Não disponível"
+        : UNKNOWN
     );
 
     await Promise.allSettled([
 
-      getJSON("https://api.ipify.org?format=json")
-        .then(data => {
-          set("ipv4", data.ip || "Não disponível");
-        })
-        .catch(() => set("ipv4", "Não disponível")),
-
-      getJSON("https://api6.ipify.org?format=json")
-        .then(data => {
-          set("ipv6", data.ip?.includes(":")
-            ? data.ip
-            : "Não disponível");
-        })
-        .catch(() => set("ipv6", "IPv6 não detectado")),
-
-      getJSON("https://ipapi.co/json/")
-        .then(data => {
-          set("isp", data.org || "Não disponível");
-          set("country", data.country_name || "Não disponível");
-          set("city", data.city || "Não disponível");
-        })
-        .catch(() => {
-          set("isp", "Não disponível");
-          set("country", "Não disponível");
-          set("city", "Não disponível");
-        })
+      detectIPv4(),
+      detectIPv6(),
+      detectISP()
 
     ]);
+
   }
 
-  // 浏览器指纹
+  // ==============================
+  // 浏览器指纹检测
+  // ==============================
+
   async function detectFingerprint() {
+
+    const button =
+      document.getElementById("fingerprintButton");
+
+    button.disabled = true;
+
+    button.textContent = "Gerando...";
+
+    set("deviceId", "Detectando...");
 
     try {
 
@@ -879,88 +1258,132 @@
       );
 
       const fp = await FingerprintJS.load();
+
       const result = await fp.get();
 
       set("deviceId", result.visitorId);
 
-    } catch (e) {
+    } catch (error) {
+
       set("deviceId", "Não disponível");
+
+      console.warn("Browser ID:", error);
+
+    } finally {
+
+      button.disabled = false;
+
+      button.textContent = "Atualizar Browser ID";
+
     }
+
   }
 
-  // 用户主动执行外部检测
-  async function detectExternal() {
+  // ==============================
+  // 复制功能
+  // ==============================
 
-    const button = document.getElementById("detectButton");
-
-    button.disabled = true;
-    button.textContent = "Detectando...";
-
-    set("statusText", "Detectando rede e navegador...");
-
-    await Promise.allSettled([
-      detectNetwork(),
-      detectFingerprint()
-    ]);
-
-    set("statusText", "Diagnóstico concluído");
-
-    document.getElementById("status").style.color = "#4ade80";
-
-    button.disabled = false;
-    button.textContent = "Atualizar diagnóstico";
-  }
-
-  // 一键复制
   async function copyValue(id, button) {
 
-    const value = document.getElementById(id).textContent;
+    const value =
+      document.getElementById(id).textContent.trim();
 
-    try {
+    if (
+      !value ||
+      /Detectando|Não informado|Não disponível|não detectado|Aguardando/i
+        .test(value)
+    ) {
 
-      await navigator.clipboard.writeText(value);
+      button.textContent = "Indisponível";
 
-      button.textContent = "Copiado!";
+    } else {
 
-    } catch (e) {
+      try {
 
-      button.textContent = "Falhou";
+        await navigator.clipboard.writeText(value);
+
+        button.textContent = "Copiado!";
+
+      } catch (error) {
+
+        button.textContent = "Falhou";
+
+      }
 
     }
 
     setTimeout(() => {
+
       button.textContent = "Copiar";
+
     }, 1500);
+
   }
 
-  // 初始化
+  // ==============================
+  // 刷新网络信息
+  // ==============================
+
+  async function refreshNetwork() {
+
+    const button =
+      document.getElementById("refreshButton");
+
+    button.disabled = true;
+
+    button.textContent = "Detectando...";
+
+    set("statusText", "Detectando rede...");
+
+    document.getElementById("status").style.color =
+      "#60a5fa";
+
+    try {
+
+      await detectNetwork();
+
+      set("statusText", "Diagnóstico concluído");
+
+      document.getElementById("status").style.color =
+        "#4ade80";
+
+    } catch (error) {
+
+      set("statusText", "Diagnóstico parcial");
+
+      document.getElementById("status").style.color =
+        "#fbbf24";
+
+    } finally {
+
+      button.disabled = false;
+
+      button.textContent = "↻ Atualizar diagnóstico de rede";
+
+    }
+
+  }
+
+  // ==============================
+  // 页面自动初始化
+  // ==============================
+
   async function init() {
 
     detectBrowser();
+
     detectHardware();
-    await detectDevice();
 
-    set("connection", "Aguardando diagnóstico");
-    set("latency", "Aguardando diagnóstico");
+    await Promise.allSettled([
 
-    ["ipv4", "ipv6", "isp", "country", "city"].forEach(id => {
-      set(id, "Aguardando diagnóstico");
-    });
+      detectDevice(),
+      refreshNetwork()
 
-    set("statusText", "Dispositivo detectado");
+    ]);
 
-    document.getElementById("status").style.color = "#4ade80";
   }
 
-  init().then(async () => {
-
-  set("statusText", "Detectando rede...");
-
-  await detectNetwork();
-
-  set("statusText", "Diagnóstico concluído");
-
-});
+  init();
 
 </script>
 
