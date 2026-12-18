@@ -952,7 +952,15 @@
     document.getElementById("status").style.color = "#4ade80";
   }
 
-  init();
+  init().then(async () => {
+
+  set("statusText", "Detectando rede...");
+
+  await detectNetwork();
+
+  set("statusText", "Diagnóstico concluído");
+
+});
 
 </script>
 
