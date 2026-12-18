@@ -1,165 +1,960 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#0b1120">
   <title>Diagnóstico do Dispositivo</title>
+
   <style>
     * {
       box-sizing: border-box;
     }
+
+    :root {
+      color-scheme: dark;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --blue: #60a5fa;
+      --border: rgba(148, 163, 184, 0.13);
+    }
+
     body {
-      font-family: 'Segoe UI', sans-serif;
-      background-color: #f4f4f9;
+      font-family: 'Segoe UI', Arial, sans-serif;
       margin: 0;
-      padding: 16px;
-      color: #333;
+      min-height: 100vh;
+      padding: 35px 18px;
+      color: var(--text);
+      background:
+        radial-gradient(ellipse at top left, #172d52 0%, transparent 50%),
+        radial-gradient(ellipse at bottom right, #172344 0%, transparent 45%),
+        #0b1120;
+      background-attachment: fixed;
     }
-    h1 {
-      color: #2a7ae2;
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+    }
+
+    .header {
       text-align: center;
-      font-size: 22px;
-      margin-bottom: 20px;
+      margin-bottom: 30px;
     }
+
+    .logo {
+      width: 65px;
+      height: 65px;
+      display: grid;
+      place-items: center;
+      margin: 0 auto 15px;
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      border-radius: 20px;
+      font-size: 30px;
+      box-shadow: 0 8px 30px #2563eb40;
+    }
+
+    h1 {
+      font-size: 29px;
+      margin: 10px 0;
+      letter-spacing: -0.7px;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    .status {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      color: #60a5fa;
+      background: #3b82f615;
+      border: 1px solid #3b82f630;
+      padding: 7px 13px;
+      border-radius: 30px;
+      font-size: 12px;
+      margin-top: 12px;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      background: currentColor;
+      border-radius: 50%;
+    }
+
     .card {
-      background: #fff;
-      border-radius: 12px;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.1);
-      padding: 16px;
-      margin-bottom: 20px;
+      background: rgba(21, 30, 46, 0.94);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 30px #00000020;
     }
+
     .section-title {
-      font-size: 18px;
-      font-weight: bold;
-      color: #2a7ae2;
-      margin-bottom: 12px;
-      border-bottom: 1px solid #ccc;
-      padding-bottom: 4px;
-    }
-    .info-row {
       display: flex;
-      justify-content: space-between;
-      flex-wrap: wrap;
-      margin: 6px 0;
-      font-size: 15px;
+      align-items: center;
+      gap: 12px;
+      font-size: 18px;
+      font-weight: 650;
+      margin-bottom: 18px;
     }
-    .info-row span:first-child {
+
+    .section-icon {
+      width: 38px;
+      height: 38px;
+      display: grid;
+      place-items: center;
+      border-radius: 11px;
+      background: #3b82f619;
+      font-size: 19px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .info-item {
+      min-width: 0;
+      background: #1d293b;
+      border: 1px solid var(--border);
+      padding: 15px;
+      border-radius: 12px;
+      transition: border-color .2s, background .2s;
+    }
+
+    .info-item:hover {
+      background: #243247;
+      border-color: #3b82f650;
+    }
+
+    .full-width {
+      grid-column: 1 / -1;
+    }
+
+    .label {
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 500;
+      margin-bottom: 9px;
+    }
+
+    .value {
+      color: var(--text);
+      font-size: 16px;
       font-weight: 600;
-      color: #555;
-      flex: 1 1 40%;
+      line-height: 1.5;
+      overflow-wrap: anywhere;
     }
-    .info-row span:last-child {
-      flex: 1 1 60%;
-      text-align: right;
-      word-break: break-word;
+
+    .value.small {
+      font-size: 13px;
+      font-weight: 400;
     }
-    @media (max-width: 500px) {
-      .info-row {
-        flex-direction: column;
-        align-items: flex-start;
+
+    .highlight {
+      color: #60a5fa;
+      font-size: 20px;
+    }
+
+    .copy-row {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .copy-row .value {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .copy-btn {
+      flex-shrink: 0;
+      border: 1px solid #3b82f640;
+      border-radius: 7px;
+      background: #3b82f615;
+      color: #93c5fd;
+      padding: 6px 9px;
+      cursor: pointer;
+      font-size: 11px;
+    }
+
+    .copy-btn:hover {
+      background: #2563eb;
+      color: white;
+    }
+
+    .notice {
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.7;
+      margin: 15px 0 0;
+    }
+
+    .footer {
+      text-align: center;
+      color: #64748b;
+      font-size: 12px;
+      line-height: 1.8;
+      padding: 18px 0;
+    }
+
+    @media (max-width: 600px) {
+      body {
+        padding: 22px 12px;
       }
-      .info-row span:last-child {
-        text-align: left;
-        margin-top: 2px;
+
+      h1 {
+        font-size: 23px;
+      }
+
+      .card {
+        padding: 15px;
+        border-radius: 15px;
+      }
+
+      .grid {
+        gap: 9px;
+      }
+
+      .info-item {
+        padding: 12px;
+      }
+
+      .section-title {
+        font-size: 16px;
+      }
+
+      .value {
+        font-size: 14px;
+      }
+
+      .highlight {
+        font-size: 17px;
+      }
+    }
+
+    @media (max-width: 350px) {
+      .grid {
+        grid-template-columns: 1fr;
       }
     }
   </style>
 </head>
+
 <body>
-  <h1>Diagnóstico do Dispositivo</h1>
 
-  <!-- 🌐 Rede -->
-  <div class="card">
-    <div class="section-title">🌐 Rede</div>
-    <div class="info-row"><span>Endereço IPv4:</span><span id="ipv4">Detectando...</span></div>
-    <div class="info-row"><span>Endereço IPv6:</span><span id="ipv6">Detectando...</span></div>
-    <div class="info-row"><span>DNS:</span><span id="dns">Detectando...</span></div>
-  </div>
+<div class="container">
 
-  <!-- 💻 Software -->
-  <div class="card">
-    <div class="section-title">💻 Software</div>
-    <div class="info-row"><span>Dispositivo:</span><span id="device"></span></div>
-    <div class="info-row"><span>Sistema Operacional:</span><span id="os"></span></div>
-    <div class="info-row"><span>Navegador:</span><span id="browser"></span></div>
-    <div class="info-row"><span>Motor:</span><span id="engine"></span></div>
-    <div class="info-row"><span>User Agent:</span><span id="useragent"></span></div>
-  </div>
+  <header class="header">
+    <div class="logo">📱</div>
+    <h1>Diagnóstico do Dispositivo</h1>
+    <div class="subtitle">
+      Informações do dispositivo, sistema e conexão
+    </div>
 
-  <!-- 📱 Especificação -->
-  <div class="card">
-    <div class="section-title">📱 Especificação do Dispositivo</div>
-    <div class="info-row"><span>GPU:</span><span id="gpu">Detectando...</span></div>
-    <div class="info-row"><span>Memória RAM:</span><span id="ram"></span></div>
-    <div class="info-row"><span>Resolução da Tela:</span><span id="resolution"></span></div>
-    <div class="info-row"><span>Proporção:</span><span id="aspect"></span></div>
-    <div class="info-row"><span>Orientação:</span><span id="orientation"></span></div>
-    <div class="info-row"><span>Device ID:</span><span id="deviceId">Detectando...</span></div>
-  </div>
+    <div class="status" id="status">
+      <span class="status-dot"></span>
+      <span id="statusText">Detectando informações...</span>
+    </div>
+  </header>
 
-  <script>
-    // ✅ 设备信息
-    document.getElementById("useragent").textContent = navigator.userAgent;
-    document.getElementById("browser").textContent = navigator.userAgent.match(/Chrome\/([0-9.]+)/)?.[0] || "Desconhecido";
-    document.getElementById("engine").textContent = navigator.productSub || "Desconhecido";
-    document.getElementById("os").textContent = navigator.platform;
-    document.getElementById("device").textContent = navigator.platform.includes("Win") ? "Windows" : "Outro";
-    document.getElementById("resolution").textContent = `${screen.width} x ${screen.height}`;
-    document.getElementById("aspect").textContent = (screen.width / screen.height).toFixed(2);
-    document.getElementById("orientation").textContent = screen.width > screen.height ? "Paisagem" : "Retrato";
-    document.getElementById("ram").textContent = navigator.deviceMemory ? navigator.deviceMemory + " GB" : "N/A";
+  <!-- DISPOSITIVO -->
 
-    // ✅ GPU
+  <section class="card">
+
+    <div class="section-title">
+      <span class="section-icon">📱</span>
+      Identificação do Dispositivo
+    </div>
+
+    <div class="grid">
+
+      <div class="info-item">
+        <div class="label">Marca</div>
+        <div class="value highlight" id="brand">Detectando...</div>
+      </div>
+
+      <div class="info-item">
+        <div class="label">Nome do dispositivo</div>
+        <div class="value highlight" id="deviceName">Detectando...</div>
+      </div>
+
+      <div class="info-item">
+        <div class="label">Modelo do dispositivo</div>
+        <div class="value" id="deviceModel">Detectando...</div>
+      </div>
+
+      <div class="info-item">
+        <div class="label">Tipo de dispositivo</div>
+        <div class="value" id="device">Detectando...</div>
+      </div>
+
+      <div class="info-item">
+        <div class="label">Sistema Operacional</div>
+        <div class="value" id="os">Detectando...</div>
+      </div>
+
+      <div class="info-item">
+        <div class="label">Versão do Sistema</div>
+        <div class="value" id="osVersion">Detectando...</div>
+      </div>
+
+    </div>
+
+    <p class="notice">
+      O modelo exato depende das informações disponibilizadas
+      pelo navegador.
+    </p>
+
+  </section>
+
+  <!-- REDE -->
+
+  <section class="card">
+
+    <div class="section-title">
+      <span class="section-icon">🌐</span>
+      Informações de Rede
+    </div>
+
+    <div class="grid">
+
+      <div class="info-item">
+        <div class="label">Endereço IPv4</div>
+        <div class="copy-row">
+          <div class="value" id="ipv4">Detectando...</div>
+          <button class="copy-btn" onclick="copyValue('ipv4', this)">Copiar</button>
+        </div>
+      </div>
+
+      <div class="info-item">
+        <div class="label">Endereço IPv6</div>
+        <div class="copy-row">
+          <div class="value" id="ipv6">Detectando...</div>
+          <button class="copy-btn" onclick="copyValue('ipv6', this)">Copiar</button>
+        </div>
+      </div>
+
+      <div class="info-item full-width">
+        <div class="label">Provedor de Internet (ISP)</div>
+        <div class="value" id="isp">Detectando...</div>
+      </div>
+
+      <div class="info-item">
+        <div class="label">País</div>
+        <div class="value" id="country">Detectando...</div>
+      </div>
+
+      <div class="info-item">
+        <div class="label">Cidade aproximada</div>
+        <div class="value" id="city">Detectando...</div>
+      </div>
+
+      <div class="info-item">
+        <div class="label">Tipo de conexão</div>
+        <div class="value" id="connection">Detectando...</div>
+      </div>
+
+      <div class="info-item">
+        <div class="label">Latência estimada</div>
+        <div class="value" id="latency">Detectando...</div>
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- SOFTWARE -->
+
+  <section class="card">
+
+    <div class="section-title">
+      <span class="section-icon">💻</span>
+      Informações de Software
+    </div>
+
+    <div class="grid">
+
+      <div class="info-item">
+        <div class="label">Navegador</div>
+        <div class="value" id="browser">Detectando...</div>
+      </div>
+
+      <div class="info-item">
+        <div class="label">Motor do Navegador</div>
+        <div class="value" id="engine">Detectando...</div>
+      </div>
+
+      <div class="info-item">
+        <div class="label">Idioma</div>
+        <div class="value" id="language">Detectando...</div>
+      </div>
+
+      <div class="info-item">
+        <div class="label">Fuso Horário</div>
+        <div class="value" id="timezone">Detectando...</div>
+      </div>
+
+      <div class="info-item full-width">
+        <div class="label">User Agent</div>
+        <div class="copy-row">
+          <div class="value small" id="useragent"></div>
+          <button class="copy-btn" onclick="copyValue('useragent', this)">Copiar</button>
+        </div>
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- HARDWARE -->
+
+  <section class="card">
+
+    <div class="section-title">
+      <span class="section-icon">⚙️</span>
+      Especificações do Dispositivo
+    </div>
+
+    <div class="grid">
+
+      <div class="info-item">
+        <div class="label">Memória RAM estimada</div>
+        <div class="value highlight" id="ram">Detectando...</div>
+      </div>
+
+      <div class="info-item">
+        <div class="label">Processadores lógicos</div>
+        <div class="value highlight" id="cpu">Detectando...</div>
+      </div>
+
+      <div class="info-item">
+        <div class="label">Resolução da Tela (CSS)</div>
+        <div class="value" id="resolution"></div>
+      </div>
+
+      <div class="info-item">
+        <div class="label">Proporção da Tela</div>
+        <div class="value" id="aspect"></div>
+      </div>
+
+      <div class="info-item">
+        <div class="label">Orientação</div>
+        <div class="value" id="orientation"></div>
+      </div>
+
+      <div class="info-item">
+        <div class="label">Pixel Ratio</div>
+        <div class="value" id="pixelRatio"></div>
+      </div>
+
+      <div class="info-item full-width">
+        <div class="label">Placa Gráfica (GPU)</div>
+        <div class="value small" id="gpu">Detectando...</div>
+      </div>
+
+    </div>
+
+  </section>
+
+  <!-- IDENTIFICACAO -->
+
+  <section class="card">
+
+    <div class="section-title">
+      <span class="section-icon">🔐</span>
+      Identificação do Navegador
+    </div>
+
+    <div class="grid">
+
+      <div class="info-item full-width">
+        <div class="label">Browser ID</div>
+
+        <div class="copy-row">
+          <div class="value small" id="deviceId">Aguardando autorização</div>
+          <button class="copy-btn" onclick="copyValue('deviceId', this)">Copiar</button>
+        </div>
+      </div>
+
+    </div>
+
+    <p class="notice">
+      O Browser ID é uma identificação aproximada do navegador,
+      não um IMEI ou número de série do aparelho.
+    </p>
+
+    <p class="notice">
+      A detecção de rede consulta serviços externos de IP.
+      A identificação do navegador é opcional.
+    </p>
+
+    <button class="copy-btn" id="detectButton" onclick="detectExternal()">
+      Detectar rede e Browser ID
+    </button>
+
+  </section>
+
+  <footer class="footer">
+    Device Check<br>
+    Diagnóstico do Dispositivo
+  </footer>
+
+</div>
+
+<script>
+
+  const ua = navigator.userAgent;
+
+  const set = (id, value) => {
+    document.getElementById(id).textContent =
+      value ?? "Não disponível";
+  };
+
+  // 手机型号数据库，可继续增加
+  const modelDatabase = {
+    "SM-S928B": "Samsung Galaxy S24 Ultra",
+    "SM-S928U": "Samsung Galaxy S24 Ultra",
+    "SM-S928U1": "Samsung Galaxy S24 Ultra",
+    "SM-S921B": "Samsung Galaxy S24",
+    "SM-S926B": "Samsung Galaxy S24+",
+    "SM-S918B": "Samsung Galaxy S23 Ultra",
+    "SM-S911B": "Samsung Galaxy S23",
+    "SM-S916B": "Samsung Galaxy S23+",
+    "SM-S938B": "Samsung Galaxy S25 Ultra",
+    "SM-S931B": "Samsung Galaxy S25",
+    "SM-S936B": "Samsung Galaxy S25+",
+    "SM-A546B": "Samsung Galaxy A54",
+    "SM-A556E": "Samsung Galaxy A55",
+    "SM-A356E": "Samsung Galaxy A35",
+    "24129PN74G": "Xiaomi 15",
+    "24129PN74C": "Xiaomi 15",
+    "24030PN60G": "Xiaomi 14 Ultra",
+    "23127PN0CG": "Xiaomi 14",
+    "23127PN0CC": "Xiaomi 14",
+    "2211133G": "Xiaomi 13",
+    "23090RA98G": "Redmi Note 13 Pro+ 5G",
+    "2312DRA50G": "Redmi Note 13 Pro 5G",
+    "2311DRK48G": "POCO X6 Pro",
+    "24069PC21G": "POCO F6",
+    "Pixel 9": "Google Pixel 9",
+    "Pixel 9 Pro": "Google Pixel 9 Pro",
+    "Pixel 9 Pro XL": "Google Pixel 9 Pro XL",
+    "Pixel 8": "Google Pixel 8",
+    "Pixel 8 Pro": "Google Pixel 8 Pro"
+  };
+
+  // 手机品牌、名称、型号及系统检测
+  async function detectDevice() {
+
+    let brand = "Desconhecida";
+    let name = "Não disponível";
+    let model = "Não disponível";
+    let type = "Computador";
+    let os = "Desconhecido";
+    let version = "Não disponível";
+
+    let hints = {};
+
     try {
-      const canvas = document.createElement('canvas');
-      const gl = canvas.getContext('webgl') || canvas.getContext('experimental-webgl');
-      if (gl) {
-        const debugInfo = gl.getExtension('WEBGL_debug_renderer_info');
-        const vendor = gl.getParameter(debugInfo.UNMASKED_RENDERER_WEBGL);
-        document.getElementById("gpu").textContent = vendor || "Detectado";
-      } else {
-        document.getElementById("gpu").textContent = "Não detectado";
+      if (navigator.userAgentData?.getHighEntropyValues) {
+        hints = await navigator.userAgentData
+          .getHighEntropyValues([
+            "model",
+            "platform",
+            "platformVersion"
+          ]);
       }
     } catch (e) {
-      document.getElementById("gpu").textContent = "Erro ao detectar";
+      console.log("Client Hints indisponível");
     }
 
-    // ✅ 获取 IPv4
-    fetch("https://api.ipify.org?format=json")
-      .then(res => res.json())
-      .then(data => {
-        document.getElementById("ipv4").textContent = data.ip || "N/A";
-      })
-      .catch(() => {
-        document.getElementById("ipv4").textContent = "Erro";
-      });
+    if (/iPhone/i.test(ua)) {
 
-    // ✅ 获取 IPv6
-    fetch("https://api64.ipify.org?format=json")
-      .then(res => res.json())
-      .then(data => {
-        document.getElementById("ipv6").textContent = data.ip || "N/A";
-      })
-      .catch(() => {
-        document.getElementById("ipv6").textContent = "Não disponível";
-      });
+      brand = "Apple";
+      name = "iPhone";
+      type = "Smartphone";
+      os = "iOS";
 
-    // ✅ DNS 组织名称（ISP）
-    fetch("https://ipapi.co/json")
-      .then(res => res.json())
-      .then(data => {
-        document.getElementById("dns").textContent = data.org || "N/A";
-      })
-      .catch(() => {
-        document.getElementById("dns").textContent = "Erro";
-      });
+      version = ua.match(/iPhone OS ([\d_]+)/)?.[1]
+        ?.replaceAll("_", ".") || "Não disponível";
 
-    // ✅ 设备 ID（FingerprintJS）
-    (async () => {
-      const fp = await import('https://openfpcdn.io/fingerprintjs/v3').then(FingerprintJS => FingerprintJS.load());
+    } else if (
+      /iPad/i.test(ua) ||
+      (/Macintosh/i.test(ua) && navigator.maxTouchPoints > 1)
+    ) {
+
+      brand = "Apple";
+      name = "iPad";
+      type = "Tablet";
+      os = "iPadOS";
+
+      version = ua.match(/OS ([\d_]+)/)?.[1]
+        ?.replaceAll("_", ".") || "Não disponível";
+
+    } else if (/Android/i.test(ua) || hints.platform === "Android") {
+
+      os = "Android";
+      type = /Mobile/i.test(ua) || navigator.userAgentData?.mobile
+        ? "Smartphone"
+        : "Tablet";
+
+      version = hints.platformVersion ||
+        ua.match(/Android ([\d.]+)/)?.[1] ||
+        "Não disponível";
+
+      const match = ua.match(
+        /Android[^;)]*;\s*([^;)]+?)\s+Build\//i
+      );
+
+      model = hints.model || match?.[1]?.trim() || "Não disponível";
+
+      if (model === "K") model = "Não disponível";
+
+      const matchedName = modelDatabase[model];
+
+      const source = ua + " " + model + " " + (matchedName || "");
+
+      if (/Samsung|SM-/i.test(source)) {
+        brand = "Samsung";
+      } else if (/Xiaomi|Redmi|POCO/i.test(source)) {
+        brand = "Xiaomi";
+      } else if (/Huawei/i.test(source)) {
+        brand = "Huawei";
+      } else if (/Honor/i.test(source)) {
+        brand = "Honor";
+      } else if (/OPPO|CPH/i.test(source)) {
+        brand = "OPPO / OnePlus";
+      } else if (/vivo/i.test(source)) {
+        brand = "Vivo";
+      } else if (/Motorola|Moto/i.test(source)) {
+        brand = "Motorola";
+      } else if (/Pixel/i.test(source)) {
+        brand = "Google";
+      } else if (/Realme|RMX/i.test(source)) {
+        brand = "Realme";
+      }
+
+      name = matchedName ||
+        (model !== "Não disponível" ? model : "Android");
+
+    } else if (/Windows/i.test(ua)) {
+
+      name = "PC Windows";
+      os = "Windows";
+
+      if (hints.platformVersion) {
+
+        const major = parseInt(hints.platformVersion);
+
+        if (major >= 13) {
+          version = "Windows 11 ou posterior";
+        } else if (major > 0) {
+          version = "Windows 10";
+        }
+
+      } else {
+
+        version = /Windows NT 10/i.test(ua)
+          ? "Windows 10 / 11"
+          : ua.match(/Windows NT ([\d.]+)/)?.[1]
+            || "Não disponível";
+      }
+
+    } else if (/Macintosh|Mac OS X/i.test(ua)) {
+
+      brand = "Apple";
+      name = "Mac";
+      os = "macOS";
+
+      version = ua.match(/Mac OS X ([\d_]+)/)?.[1]
+        ?.replaceAll("_", ".") || "Não disponível";
+
+    } else if (/CrOS/i.test(ua)) {
+
+      name = "Chromebook";
+      os = "ChromeOS";
+
+    } else if (/Linux/i.test(ua)) {
+
+      name = "PC Linux";
+      os = "Linux";
+
+    }
+
+    set("brand", brand);
+    set("deviceName", name);
+    set("deviceModel", model);
+    set("device", type);
+    set("os", os);
+    set("osVersion", version);
+  }
+
+  // 浏览器检测
+  function detectBrowser() {
+
+    let browser = "Desconhecido";
+    let engine = "Desconhecido";
+
+    const browsers = [
+      ["Microsoft Edge", /(?:Edg|EdgA|EdgiOS)\/([\d.]+)/],
+      ["Opera", /(?:OPR|OPiOS)\/([\d.]+)/],
+      ["Samsung Internet", /SamsungBrowser\/([\d.]+)/],
+      ["Firefox", /(?:Firefox|FxiOS)\/([\d.]+)/],
+      ["Google Chrome", /(?:Chrome|CriOS)\/([\d.]+)/],
+      ["Safari", /Version\/([\d.]+).*Safari/]
+    ];
+
+    for (const [name, pattern] of browsers) {
+
+      const result = ua.match(pattern);
+
+      if (result) {
+        browser = name + " " + result[1];
+        break;
+      }
+    }
+
+    if (/iPhone|iPad|iPod/i.test(ua)) {
+      engine = "WebKit (provável)";
+    } else if (/Chrome|Chromium|Edg|OPR/i.test(ua)) {
+      engine = "Blink";
+    } else if (/Firefox/i.test(ua)) {
+      engine = "Gecko";
+    } else if (/AppleWebKit/i.test(ua)) {
+      engine = "WebKit";
+    }
+
+    set("browser", browser);
+    set("engine", engine);
+    set("useragent", ua);
+    set("language", navigator.language);
+
+    set("timezone",
+      Intl.DateTimeFormat().resolvedOptions().timeZone
+    );
+  }
+
+  // 硬件信息
+  function detectHardware() {
+
+    set("ram", navigator.deviceMemory
+      ? navigator.deviceMemory + " GB"
+      : "Não disponível");
+
+    set("cpu", navigator.hardwareConcurrency
+      ? navigator.hardwareConcurrency + " threads"
+      : "Não disponível");
+
+    function updateScreen() {
+
+      set("resolution", `${screen.width} × ${screen.height}`);
+
+      set("aspect",
+        (screen.width / screen.height).toFixed(2)
+      );
+
+      set("orientation",
+        screen.orientation?.type
+          ? screen.orientation.type.startsWith("landscape")
+            ? "Paisagem"
+            : "Retrato"
+          : innerWidth > innerHeight
+            ? "Paisagem"
+            : "Retrato"
+      );
+
+      set("pixelRatio", window.devicePixelRatio || 1);
+    }
+
+    updateScreen();
+
+    window.addEventListener("resize", updateScreen);
+
+    try {
+
+      const canvas = document.createElement("canvas");
+
+      const gl = canvas.getContext("webgl") ||
+        canvas.getContext("experimental-webgl");
+
+      if (!gl) {
+        set("gpu", "Não disponível");
+        return;
+      }
+
+      const debug = gl.getExtension("WEBGL_debug_renderer_info");
+
+      const gpu = debug
+        ? gl.getParameter(debug.UNMASKED_RENDERER_WEBGL)
+        : gl.getParameter(gl.RENDERER);
+
+      set("gpu", gpu || "Não disponível");
+
+    } catch (e) {
+      set("gpu", "Não disponível");
+    }
+  }
+
+  // 网络信息
+  async function getJSON(url) {
+
+    const response = await fetch(url, {
+      cache: "no-store",
+      signal: AbortSignal.timeout(8000)
+    });
+
+    if (!response.ok) {
+      throw new Error("HTTP " + response.status);
+    }
+
+    return response.json();
+  }
+
+  async function detectNetwork() {
+
+    const connection =
+      navigator.connection ||
+      navigator.mozConnection ||
+      navigator.webkitConnection;
+
+    set("connection",
+      connection?.type ||
+      connection?.effectiveType ||
+      "Não disponível"
+    );
+
+    set("latency",
+      typeof connection?.rtt === "number"
+        ? connection.rtt + " ms"
+        : "Não disponível"
+    );
+
+    await Promise.allSettled([
+
+      getJSON("https://api.ipify.org?format=json")
+        .then(data => {
+          set("ipv4", data.ip || "Não disponível");
+        })
+        .catch(() => set("ipv4", "Não disponível")),
+
+      getJSON("https://api6.ipify.org?format=json")
+        .then(data => {
+          set("ipv6", data.ip?.includes(":")
+            ? data.ip
+            : "Não disponível");
+        })
+        .catch(() => set("ipv6", "Não disponível")),
+
+      getJSON("https://ipapi.co/json/")
+        .then(data => {
+          set("isp", data.org || "Não disponível");
+          set("country", data.country_name || "Não disponível");
+          set("city", data.city || "Não disponível");
+        })
+        .catch(() => {
+          set("isp", "Não disponível");
+          set("country", "Não disponível");
+          set("city", "Não disponível");
+        })
+
+    ]);
+  }
+
+  // 浏览器指纹
+  async function detectFingerprint() {
+
+    try {
+
+      const FingerprintJS = await import(
+        "https://openfpcdn.io/fingerprintjs/v3"
+      );
+
+      const fp = await FingerprintJS.load();
       const result = await fp.get();
-      document.getElementById("deviceId").textContent = result.visitorId;
-    })();
-  </script>
+
+      set("deviceId", result.visitorId);
+
+    } catch (e) {
+      set("deviceId", "Não disponível");
+    }
+  }
+
+  // 用户主动执行外部检测
+  async function detectExternal() {
+
+    const button = document.getElementById("detectButton");
+
+    button.disabled = true;
+    button.textContent = "Detectando...";
+
+    set("statusText", "Detectando rede e navegador...");
+
+    await Promise.allSettled([
+      detectNetwork(),
+      detectFingerprint()
+    ]);
+
+    set("statusText", "Diagnóstico concluído");
+
+    document.getElementById("status").style.color = "#4ade80";
+
+    button.disabled = false;
+    button.textContent = "Atualizar diagnóstico";
+  }
+
+  // 一键复制
+  async function copyValue(id, button) {
+
+    const value = document.getElementById(id).textContent;
+
+    try {
+
+      await navigator.clipboard.writeText(value);
+
+      button.textContent = "Copiado!";
+
+    } catch (e) {
+
+      button.textContent = "Falhou";
+
+    }
+
+    setTimeout(() => {
+      button.textContent = "Copiar";
+    }, 1500);
+  }
+
+  // 初始化
+  async function init() {
+
+    detectBrowser();
+    detectHardware();
+    await detectDevice();
+
+    set("connection", "Aguardando diagnóstico");
+    set("latency", "Aguardando diagnóstico");
+
+    ["ipv4", "ipv6", "isp", "country", "city"].forEach(id => {
+      set(id, "Aguardando diagnóstico");
+    });
+
+    set("statusText", "Dispositivo detectado");
+
+    document.getElementById("status").style.color = "#4ade80";
+  }
+
+  init();
+
+</script>
+
 </body>
 </html>
