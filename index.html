@@ -852,7 +852,7 @@
             ? data.ip
             : "Não disponível");
         })
-        .catch(() => set("ipv6", "Não disponível")),
+        .catch(() => set("ipv6", "IPv6 não detectado")),
 
       getJSON("https://ipapi.co/json/")
         .then(data => {
